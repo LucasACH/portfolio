@@ -1,0 +1,795 @@
+/* Mockup v4: the personal site as a hash-linked chain. Ethereum-native: slots, attestations, finality. Brand: lucas. identity. */
+:root{
+  /* text steps all pass WCAG AA on --bg and --card: ink > mute (5.9:1) > faint (4.6:1). --dim is for large type and field edges (3:1), --ghost is decoration only */
+  --bg:#F4F4F2; --ink:#111111; --mute:#5E5E5B; --faint:#6F6F6B; --dim:#8C8C88; --ghost:#A8A8A4; --line:#E0E0DC; --card:#FFFFFF;
+  --top:#FFFFFF; --left:#ECECE8; --right:#D9D9D4; --live:#17A34A; --foot:#0B0B0B;
+  --out:cubic-bezier(.2,.8,.2,1); --t1:.15s; --t2:.3s;   /* feedback: t1 for colour and borders, t2 for small moves */
+  --sans:"Geist","Geist FB",ui-sans-serif,system-ui,sans-serif; --mono:"Geist Mono","Geist Mono FB",ui-monospace,SFMono-Regular,monospace; --serif:"Newsreader",ui-serif,Georgia,serif;
+  color-scheme:light;
+  --step:clamp(30px,min(4vw,7.2vh,1.4vw + 41.6px),78px);--poster:clamp(72px,min(9vw,17vh,1.9vw + 109px),160px);--prose:clamp(16.5px,.625vw + 6.5px,20px);   /* step titles, the one poster number, and the copy. From 1600 up the container, the titles and the copy grow together, so lines break where they do on a laptop */
+  --pad:40px;--maxw:clamp(1320px,46vw + 584px,1760px);--gut:max(var(--pad),calc((100% - var(--maxw))/2 + var(--pad)));   /* the container's edge on full-bleed screens. 100%, not 100vw: a classic scrollbar would push it 7.5px off the nav */
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0B0B0B; --ink:#EDEDED; --mute:#9A9A96; --faint:#80807C; --dim:#6A6A66; --ghost:#555552; --line:#232322; --card:#121212;
+  --top:#1C1C1B; --left:#141414; --right:#0E0E0E; --fedge:#343432; --foot:#1A1A19; color-scheme:dark;
+}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0B0B0B; --ink:#EDEDED; --mute:#9A9A96; --faint:#80807C; --dim:#6A6A66; --ghost:#555552; --line:#232322; --card:#121212; --top:#1C1C1B; --left:#141414; --right:#0E0E0E; --fedge:#343432; --foot:#1A1A19}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html{overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.pin-spacer{position:relative}.pin-spacer>section{position:sticky;top:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+button,input,textarea{font:inherit;color:inherit}
+::selection{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:1.5px solid var(--ink);outline-offset:3px}
+footer :focus-visible{outline-color:var(--f-ink)}
+footer ::selection{background:var(--f-ink);color:var(--foot)}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 var(--pad)}
+.label{font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.mask{display:inline-block;overflow:hidden;vertical-align:top}
+.mask>span{display:inline-block;will-change:transform}
+.skip:focus{clip-path:none;width:auto;height:auto;margin:0;left:16px;top:12px;padding:10px 14px;border-radius:999px;background:var(--ink);color:var(--bg);font:500 12.5px/1 var(--mono);text-decoration:none;z-index:200}
+
+/* ---------- intro: the lu. icon draws itself on a veil that follows the theme ---------- */
+.intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center}
+.intro .veil{position:absolute;inset:0;background:var(--bg);will-change:transform}
+.intro .veil::after{content:"";position:absolute;left:0;right:0;top:100%;height:1px;background:var(--line)}   /* the edge stays visible when the veil lifts off a same-coloured page */
+.intro .c{position:relative;display:flex;flex-direction:column;align-items:center;gap:26px}
+.intro .ico{height:clamp(96px,15vmin,150px);width:calc(clamp(96px,15vmin,150px)*584/840);aspect-ratio:584/840;contain:strict}
+.intro .ic-g,.intro .ic-d{fill:var(--ink);opacity:0}   /* just the lu. in ink on the veil, no tile */
+.intro .ic-m{fill:none;stroke:#fff;stroke-width:72;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:0}
+/* the exit: the full stop opens the page. The veil gets a hard-edged circular hole that starts as the dot and grows past the corners */
+.intro .aperture{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+/* One pointer for the whole page: the ledger's dot and ring. The anchors follow the hand exactly; only the drawn circles
+   ease, so the pointer never lags. Over anything you can press the ring opens and the dot tightens; a press closes it.
+   White under the difference blend reads on both themes and on the footer. Over the ledger's accounts the lens is inked
+   on the drawing itself, so the ring steps aside */
+.cursor,.ring{display:none;position:fixed;left:0;top:0;z-index:95;pointer-events:none;mix-blend-mode:difference}
+.cursor::after,.ring::after{content:"";position:absolute;border-radius:50%;box-sizing:border-box;transition:scale .3s var(--out),opacity .12s}
+.cursor::after{width:6px;height:6px;left:-3px;top:-3px;background:#fff}
+.ring::after{width:32px;height:32px;left:-16px;top:-16px;border:1px solid #fff}
+.has-cursor.cursor-on,.has-cursor.cursor-on *{cursor:none!important}
+.has-cursor.cursor-on .cursor,.has-cursor.cursor-on .ring{display:block}
+.cursor-hot .ring::after{scale:1.375}
+.cursor-hot .cursor::after{scale:.67}
+.cursor-down .ring::after{scale:.8;transition-duration:.12s}
+.cursor-hot.cursor-down .ring::after{scale:1.15}
+.cursor-on.over-cell .ring::after{opacity:0}
+.cursor-on.over-map :is(.cursor,.ring)::after{opacity:0}   /* the lines swell under the hand, so they are the pointer */
+@media (pointer:coarse){.cursor,.ring{display:none!important}}
+
+/* ---------- nav ---------- */
+/* over the footer it takes the sheet's tones, needs no bar and leaves the wordmark to the big one below. Compact frames give the
+   sheet the whole screen, so there the nav slides out and comes back only for the keyboard */
+#nav{position:fixed;top:0;left:0;right:0;z-index:50;color:var(--ink);transition:transform .5s var(--out)}
+#nav.foot{--bg:var(--foot);--ink:var(--f-ink);--mute:var(--f-mute)}
+#nav.foot #homeLink{visibility:hidden}
+nav .in{display:flex;align-items:flex-end;justify-content:space-between;padding:22px var(--pad);max-width:var(--maxw);margin:0 auto}
+nav .wm{width:88px;height:auto;display:block}
+nav .r{display:flex;align-items:center;gap:22px;font:400 12.5px/1 var(--mono);color:var(--mute);margin-bottom:-1px}
+nav .r a,nav .r button{all:unset;cursor:pointer;position:relative;transition:color var(--t1)}
+nav #homeLink{position:relative}
+nav .r a::after,nav .r button::after,nav #homeLink::after{content:"";position:absolute;inset:-16px -8px}   /* 44px tall hit area, nothing moves */
+nav #homeLink::after{inset:-10px 0}
+/* The section you are in is in ink, over one dash a step. What you have read is a single solid line (.ink, laid over the dashes
+   by the stepper), what is left stays dashed: not settled yet. Medium takes no more room than regular in a mono */
+nav .r .at{color:var(--ink);font-weight:500}
+nav .r .dash{position:absolute;left:0;right:0;top:calc(100% + 7px);height:1.5px;display:flex;gap:3px;opacity:0;transition:opacity var(--t2);pointer-events:none}
+nav .r .dash i{flex:1;background:var(--dim)}
+nav .r .at .dash{opacity:1}
+nav .ink{position:absolute;height:1.5px;background:var(--ink);transform-origin:0 0;pointer-events:none}
+nav .ink[hidden]{display:none}
+nav .r button{display:grid;place-items:center;width:14px;height:14px}
+nav .r button svg{display:block}
+#themeBtn path{transform-origin:7px 7px}
+#themeBtn[aria-pressed="true"] path{transform:scaleX(-1)}
+.changing-pen *,.changing-pen *::before,.changing-pen *::after{transition-duration:0s!important}
+@media (hover:hover){nav .r a:hover,nav .r button:hover{color:var(--ink)}}   /* hover only where a pointer can hover: a tap on touch leaves no stuck state */
+nav .r a:focus-visible,nav .r button:focus-visible{outline:1.5px solid var(--ink);outline-offset:4px}
+#motionBtn{display:block;width:auto;height:auto;white-space:nowrap}
+#motionBtn::after{inset:-16px -7px -16px -8px}
+#themeBtn::after{inset:-15px}
+#motionBtn[hidden]{display:none}   /* all:unset drops the UA's [hidden] */
+#motionBtn .g{display:inline-block;width:1ch;text-align:center}   /* a fixed box: whichever font draws ‖ or ▶, nothing shifts */
+#motionBtn[aria-pressed="true"]{color:var(--ink)}
+#nav::before{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);opacity:0;transition:opacity .4s;z-index:-1}
+#nav.solid::before{opacity:1}
+#nav.foot::before{opacity:0}
+
+/* the map: a line a step, the ink on the one you are at. --f is how near the pointer is, 0 to 1. It is one
+   control, like a scroll bar, so a click takes the nearest line. White under the difference blend reads on both themes and on the footer. Its top
+   lands on a whole pixel, or a window with an odd height would blur every line */
+.steps{--row:8px;--top:calc(50% - var(--rows,0)*var(--row)/2);position:fixed;right:10px;top:var(--top);top:round(var(--top),1px);z-index:40;display:grid;cursor:pointer;mix-blend-mode:difference}
+.steps i{width:24px;height:2px;margin:calc(var(--row)/2 - 1px) 6px calc(var(--row)/2 - 1px) 0;background:#fff;transform-origin:100% 50%;transform:scaleX(max(var(--l,.33),.33 + .67*var(--f,0)));opacity:calc(.46 + .34*var(--f,0));transition:transform var(--t2) var(--out),opacity var(--t2)}
+.steps .at{--l:.67;opacity:1}
+.steps:focus-visible{outline:1.5px solid #fff;outline-offset:3px}
+@media (pointer:coarse){.steps{--row:14px}}
+.peek{position:fixed;top:0;right:56px;z-index:41;width:300px;padding:14px 16px 15px;background:var(--card);border:1px solid var(--ghost);pointer-events:none;opacity:0;transition:opacity var(--t1),translate var(--t2) var(--out)}
+.peek.on{opacity:1}
+.peek p{margin:0}
+.peek .t{margin:10px 0 5px;font:500 15px/1.3 var(--sans);letter-spacing:-.01em;color:var(--ink);text-wrap:balance}
+.peek .d{font:400 13.5px/1.45 var(--sans);color:var(--mute);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+
+/* the scroll bar is drawn by the page: a hairline at the edge and a square ink thumb, in the same difference white as the
+   map. At rest only a thin thumb shows. Scrolling inks it; near the edge it
+   widens to a grip you can drag, which names the section beside it. Release settles on the nearest stop, like any free scroll */
+html{scrollbar-width:none}
+html::-webkit-scrollbar{display:none}
+.sbar{position:fixed;top:0;right:0;bottom:0;width:14px;z-index:51;mix-blend-mode:difference;touch-action:none;pointer-events:none}
+@media (pointer:fine){.sbar{pointer-events:auto}}   /* above the nav (50): the thumb and its label pass over the frosted bar, never under its blur */
+.sbar i{position:absolute;right:3px;top:0;display:block;background:#fff}
+.sb-rail{top:10px!important;bottom:10px;width:1px;right:5px!important;opacity:0;transition:opacity .35s}
+.sb-thumb{width:5px;height:40px;opacity:.32;scale:.4 1;transform-origin:50% 0;transition:opacity .35s,scale var(--t2) var(--out);will-change:translate}
+.sb-tag{position:absolute;right:46px;top:0;font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#fff;white-space:nowrap;opacity:0;transition:opacity .35s;pointer-events:none;margin-top:-5px}
+.sbar.on .sb-thumb{opacity:.85}
+.sbar.on .sb-rail{opacity:.16}
+.sbar:hover .sb-thumb,.sbar.drag .sb-thumb{opacity:1;scale:1 1}
+.sbar:hover .sb-rail,.sbar.drag .sb-rail{opacity:.28}
+.sbar.drag .sb-tag{opacity:1}
+@media (pointer:coarse){.sb-tag{display:none}}
+@media (prefers-reduced-motion:reduce){.sbar *{transition:none!important}}
+
+/* ---------- 3D primitives ---------- */
+.scene{position:absolute;inset:0;perspective:1600px}
+.world{position:absolute;width:0;height:0;transform-style:preserve-3d}
+.world{left:50%;top:50%}
+/* Keep opacity on the flat faces so the parent preserves depth during a fade. */
+.brick,.ghost{position:absolute;left:0;top:0;transform-style:preserve-3d;will-change:transform}
+.brick i{position:absolute;left:0;top:0;border:var(--pen,1.25px) solid var(--ink);backface-visibility:hidden;opacity:calc(var(--o,1)*var(--f,1));display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:500;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);white-space:nowrap;overflow:hidden}
+.brick i.t{background:var(--top)} .brick i.s{background:var(--left)} .brick i.e{background:color-mix(in srgb,var(--left) 55%,var(--right))}
+.brick.cur i{background:var(--ink);color:var(--bg);border-color:var(--bg)}
+.ghost i{position:absolute;left:0;top:0;border:var(--pen,1px) dashed var(--ghost);opacity:calc(var(--o,1)*var(--f,1))}
+
+/* ---------- hero: the ledger. Every column is an account, its height is the balance; transfers move slabs between them ---------- */
+.fold{height:100dvh;display:flex;flex-direction:column}
+.hero{position:relative;flex:1;min-height:0;overflow:hidden;contain:layout style;background:var(--bg);display:flex;flex-direction:column;padding:max(96px,12vh) var(--gut) clamp(30px,4.4vh,64px)}
+.ledger{position:absolute;inset:0;z-index:0;width:100%;height:100%;display:block;touch-action:pan-y}
+.ledger.over{cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.hbot{position:relative;z-index:3;margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:40px;pointer-events:none}
+.hbot>*{pointer-events:auto}
+.hleft{display:flex;flex-direction:column}
+/* display scale: D1 footer, D2 hero + section titles, D3 step titles. One size per role, tracking tightens as size grows */
+.state{margin:0;font:600 var(--hs)/.96 "Geist H1",var(--sans);letter-spacing:-.045em;margin-left:-.08em;text-wrap:balance}
+.state .l2{display:block}   /* the break is on the meaning: what he builds, then for what. A narrow column breaks it again, so there the text only balances */
+/* The caret waits after the full stop: a thin cap-height bar, an editor's insertion point, with no advance, so it never wraps the
+   line. It blinks hard and holds steady under reduced motion or the nav's motion pause */
+.caret{display:inline-block;width:max(2px,.05em);height:.71em;margin:0 calc(-.08em - max(2px,.05em)) 0 .08em;background:currentColor;vertical-align:baseline;animation:caret 1.06s steps(1) infinite}
+@keyframes caret{50%{opacity:0}}
+.caret.paused{animation:none}
+@media (prefers-reduced-motion:reduce){.caret{animation:none}#motionBtn{display:none}}
+.lede{font-size:var(--lede);line-height:1.45;letter-spacing:-.011em;color:var(--mute);text-wrap:pretty}
+.lede b{font-weight:500;color:var(--ink)}
+.hey{display:flex;flex-wrap:wrap;gap:0 .7em;margin:0;font-size:clamp(14px,.2vw + 11.1px,16px);line-height:1.3;letter-spacing:-.01em;color:var(--mute)}
+.hey b{font-weight:600;color:var(--ink)}
+/* one quiet line under the bar: where it goes, and where else to find him. While typing, it turns into the tx it'll be. */
+.txfoot{display:grid;padding:14px 0 0;font:400 12.5px/1.3 var(--mono);white-space:nowrap}
+.txfoot>*{grid-area:1/1;display:flex;justify-content:space-between;gap:12px;transition:opacity .3s,transform .5s var(--out)}
+.txlinks{justify-content:flex-start;flex-wrap:wrap;gap:10px 24px}   /* hangs on the copy edge at every width */
+.txlinks button{all:unset;cursor:pointer}
+.txlinks :is(a,button){position:relative;text-decoration:none;color:var(--mute);background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:color var(--t1),background-size var(--t2) var(--out)}
+.txlinks :is(a,button)::after{content:"";position:absolute;inset:-15px -8px}
+.txlinks :is(a,button):focus-visible{color:var(--ink);background-size:100% 1px}
+@media (hover:hover){.txlinks :is(a,button):hover{color:var(--ink);background-size:100% 1px}}
+.txlinks :is(a,button):focus-visible{outline:1.5px solid var(--ink);outline-offset:4px}
+/* under the bar there is nothing until you write: then the calldata, and once the mail app had its chance, the other ways to send the
+   same letter. If nothing seems to have opened, the bar points here and the three turn to ink, underlined */
+.txvia{gap:10px 20px;align-items:baseline;align-content:flex-start}   /* the button centres its label in a stretched row; links sit on top */
+@media (max-width:380px){.txvia{gap:10px 16px}}
+@media (max-width:340px){.txvia .q{display:none}}   /* one line down to 320: the group label still asks */
+.txvia .q{color:var(--faint)}
+.txvia .done{color:var(--ink)}
+.txvia{opacity:0;transform:translateY(5px);pointer-events:none;visibility:hidden;transition:opacity .2s,transform .5s var(--out),visibility 0s .2s}
+.txf:is([data-mail="opened"],[data-mail="stuck"]) .txvia{opacity:1;transform:none;pointer-events:auto;visibility:visible;transition:opacity .3s,transform .5s var(--out)}
+.txf[data-mail="stuck"] .q{display:none}
+.txf[data-mail="stuck"] .txvia :is(a,button){color:var(--ink);background-size:100% 1px}
+.txf.typing .txlinks{opacity:0;transform:translateY(-5px);pointer-events:none;visibility:hidden;transition:opacity .2s,transform .5s var(--out),visibility 0s .2s}
+.txdata{opacity:0;transform:translateY(5px);pointer-events:none}
+.txf.typing .txdata{opacity:1;transform:none}
+.txbar{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--dim);border-radius:999px;padding:6px 6px 6px 20px;transition:border-color var(--t1);cursor:pointer}   /* a door: touching it opens the composer */
+@media (hover:hover){.txbar:hover{border-color:color-mix(in srgb,var(--ink) 55%,var(--dim))}}
+.txbar:focus-within{border-color:var(--ink)}
+.txbar:has(input:focus-visible){outline:1.5px solid var(--ink);outline-offset:-1px}   /* 1.5px over the 1px edge: the same weight as every other focus ring */
+.txbar input{all:unset;flex:1;min-width:0;align-self:stretch;text-overflow:ellipsis;font:400 14px/1.3 var(--mono)}
+.txbar input::placeholder{color:var(--faint)}
+.txf:is([data-mail="opening"],[data-mail="opened"],[data-mail="stuck"]) input::placeholder{color:var(--ink)}   /* after signing the bar speaks, it doesn't prompt */
+.btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--ink);color:var(--bg);font:500 14px/1 var(--sans);padding:14px 20px;border-radius:999px;white-space:nowrap}
+/* Geist only draws ↑, and a → from the system font looks different on every machine. So every arrow is Geist's ↑, turned */
+.aw{display:inline-block;transition:translate var(--t2) var(--out)}
+.aw.e{rotate:90deg}
+.aw.ne{rotate:45deg}
+.btn[hidden]{display:none}
+@media (hover:hover){.btn:hover .aw{translate:3px}}
+.btn:focus-visible{outline:1.5px solid var(--ink);outline-offset:3px}
+.txbar .btn:focus-visible{outline-color:var(--bg);outline-offset:-4px}
+.btn:active{background:color-mix(in srgb,var(--ink) 80%,var(--bg))}
+.txdata{color:var(--faint);font-variant-numeric:tabular-nums}
+.txdata span:first-child{overflow:hidden;text-overflow:ellipsis}
+.txdata span:last-child{flex:none}
+.txdata i{font-style:normal}
+.txbar.signing{border-color:var(--ink);transition:none}
+.txdata b{font-weight:400;color:var(--mute)}
+/* The copy is sized from the frame, not capped at laptop size. --hs drives the headline and every gap around it, so the
+   block keeps its proportions from 1280 to 2560. Two groups: who and what (kicker, headline, lede), then the action (bar, links).
+   The bar holds to the headline's first line, ending under "systems", so it never runs long.*/
+.hleft{--hs:clamp(56px,min(5vw,9.4vh),116px);--lede:clamp(17px,.55vw + 11.5px,23px);--sm:clamp(12px,.13vw + 9.8px,13.5px);width:var(--lw,max-content);max-width:100%}
+.hey{margin-bottom:calc(var(--hs)*.3)}
+.lede{margin:calc(var(--hs)*.32) 0 calc(var(--hs)*.56);max-width:36em}
+.txbar{padding:clamp(5px,.25vw + 2px,7px) clamp(5px,.25vw + 2px,7px) clamp(5px,.25vw + 2px,7px) clamp(18px,.45vw + 12px,24px)}
+.txbar input,.btn{font-size:clamp(13px,.1vw + 11.6px,14.5px)}
+.btn{padding:clamp(12px,.25vw + 9px,15px) clamp(18px,.35vw + 13px,22px)}
+.txfoot{font-size:var(--sm)}
+.txf{width:calc(var(--hs)*10.46);max-width:100%}
+
+/* ---------- marquee: the base of the first screen ---------- */
+.marquee{flex:none;border-block:1px solid var(--line);overflow:hidden;padding:16px 0;white-space:nowrap;background:var(--bg)}
+.track{display:inline-flex;align-items:center;gap:.6em;will-change:transform;font:600 clamp(22px,1.95vw,30px)/1.1 var(--sans);letter-spacing:-.035em}   /* the band is the screen's base, not its headline: it stays under the bar's weight */
+.track .o{color:var(--dim)}
+@media (max-width:1231px){.track .o{color:var(--faint)}}   /* under 24px it is no longer large type, so it needs 4.5:1 */
+.track svg{width:.46em;height:.46em;flex:none;color:var(--mute)}
+
+/* ---------- chain (pinned, one block per step) ---------- */
+.chain{position:relative;height:100dvh;overflow:hidden;contain:layout style;background:var(--bg)}   /* opaque: a section lifted for a skip covers what it slides over */
+.chain .grid{position:relative;height:100%;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:40px;align-items:center}
+.chain .hd{position:absolute;top:88px;left:0;right:0;display:flex;align-items:center;gap:16px;min-height:36px;z-index:2}   /* a fixed 48px from the nav's baseline to the eyebrow's caps at any window height: the row is part of the frame */
+/* the section's top edge, drawn like its bottom one (the progress row): label, hairline, one item on the right edge. Every header row
+   is 36px tall (the pill's height) and centred on the line, so the eyebrow sits at the same y in all three sections */
+.hr{flex:1 1 0;height:1px;background:var(--line);min-width:24px}
+.hd>div:first-child,.phd>div:first-child{display:flex;align-items:center}   /* the eyebrow centres on the line like the right item (a bare span would sit in a 16.5px line box, 1px low) */
+.hd>div:first-child,.phd>div:first-child{min-width:188px}   /* a label column, as the progress row's: the hairline starts at the same x on every screen (188px clears the longest eyebrow) */
+h2{font:600 clamp(34px,4.2vw,56px)/1 var(--sans);letter-spacing:-.045em;margin:12px 0 0 -.01em}
+.phd h2{margin-left:-.04em}   /* optical: each title's first glyph lands on the container line (T, B and the flat mark have different side bearings) */
+.panels{position:relative;height:400px;margin-top:40px}
+.panel{position:absolute;inset:0;opacity:0;display:flex;flex-direction:column;justify-content:center}
+ol~.panels .panel{visibility:hidden}   /* only once the script has put the same text in its list: a browser agent that reads the page while it loads finds one or the other */
+.panel .num{display:flex;align-items:center;gap:10px;min-height:22px;font:500 12.5px/1 var(--mono)}
+.panel .num .d{color:var(--mute);font-weight:400}
+.pill{font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:5px 8px 4px;border-radius:999px;border:1px solid var(--line);color:var(--mute);display:inline-flex;align-items:center}
+/* green only ever means "live": the head pill gets the dot, not green type */
+.pill.head{border-color:var(--ink);color:var(--ink)}
+.pill.head::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--live);margin:-1px 6px 0 0}
+.pill.gen{border-color:var(--ink);color:var(--ink)}
+.panel h3{font:600 var(--step)/1.02 var(--sans);letter-spacing:-.04em;margin:.32em 0 .4em -.03em;text-wrap:balance}
+/* the one number on the page set at poster size: the proof is the loudest thing after the headline */
+.panel h3.big{font-size:var(--poster);line-height:.9;letter-spacing:-.055em;margin:.2em 0 .22em -.045em;white-space:nowrap}
+.panel ul{--gap:10px;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--gap)}
+.panel li{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:baseline;font-size:var(--prose);line-height:1.45;text-wrap:pretty}
+.panel li .tid{font:400 11px/1 var(--mono);color:var(--faint)}
+/* block header fields, set on the tx grid: labels match .tid, values start on the tx text column. They hang from the panel's
+   last line, so a parent hash moves up exactly one row to become the next panel's hash */
+.hashes{margin-top:auto;padding-top:24px;display:grid;grid-template-columns:52px 1fr;gap:6px 10px;align-items:baseline;font:400 12.5px/1.5 var(--mono);color:var(--faint)}
+.hashes span{font-size:11px;line-height:1}
+.hashes b{font-weight:400;color:var(--ink);word-break:break-all}
+.hashes b.p{color:var(--faint)}
+#chain .h{position:relative;width:fit-content;cursor:pointer}
+#chain .h::after{content:"";position:absolute;height:1px;background:currentColor;left:0;right:0;bottom:0;transform-origin:left;transform:scaleX(0)}
+#chain .h.proof::after{animation:proof .68s var(--out) both}
+@keyframes proof{0%{transform:scaleX(0)}65%,100%{transform:scaleX(1)}100%{opacity:0}}
+.inherited{position:absolute;top:0;left:0;font:400 12.5px/1.5 var(--mono);white-space:nowrap;pointer-events:none;transition:color var(--t1)}
+@media(prefers-reduced-motion:reduce){#chain .h.proof::after{animation:none;transform:scaleX(1)}}
+.stage{position:relative;height:100%;max-height:max(860px,72vh);overflow:hidden}
+.hashes b.x{text-decoration:line-through;text-decoration-thickness:1px}
+.hashes b.canon{color:var(--mute)}
+.pill.bad{border-style:dashed;border-color:var(--ink);color:var(--ink)}
+.progress{position:absolute;left:0;right:0;bottom:max(24px,4vh);display:flex;align-items:center;gap:16px;z-index:2}
+.progress .label:empty{display:none}   /* the chain's label only speaks when a block was tampered with */
+.progress .label{min-width:188px}   /* the header's label column: the top and bottom lines of the frame start on one vertical */
+.progress .rail{flex:1;height:1px;background:var(--line);position:relative}
+.progress .rail i{position:absolute;inset:0;background:var(--ink);transform-origin:left;transform:scaleX(0)}
+.progress .ticks{display:flex;flex:none;gap:0;margin-right:-8px}   /* the last diamond's ink lands on the container edge */
+.progress .ticks button{all:unset;cursor:pointer;width:24px;height:44px;display:grid;place-items:center}
+.progress .ticks button::before{content:"";width:8px;height:8px;border:1.25px solid var(--ink);transform:rotate(45deg);transition:background var(--t1)}
+.progress .ticks button.on::before{background:var(--ink)}
+#ticks button[aria-pressed="true"]::before{box-shadow:inset 0 0 0 1px var(--bg)}
+#ticks button.bad::before{background:none}
+#ticks button.bad::after{content:"";width:16px;height:1.25px;background:var(--ink)}   /* struck through, like the hash it stands for */
+#ticks button.bad::before,#ticks button.bad::after{grid-area:1/1}
+.progress .ticks button:focus-visible{outline:1.5px solid var(--ink)}
+.verify{all:unset;cursor:pointer;font:400 12.5px/1 var(--mono);border:1px solid var(--line);border-radius:999px;padding:10px 14px;color:var(--mute);white-space:nowrap;transition:color var(--t1),border-color var(--t1)}
+@media (hover:hover){.verify:hover{color:var(--ink);border-color:var(--ink)}}
+.verify:focus-visible{outline:1.5px solid var(--ink);outline-offset:3px}
+
+/* ---------- now · Shield: volume over time, then agent-native. Same frame as the chain, mirrored: the stage leads ---------- */
+.shield .grid{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr)}
+.shield .stage{order:-1;-webkit-mask:linear-gradient(transparent 4%,#000 16%,#000 80%,transparent 93%);mask:linear-gradient(transparent 4%,#000 16%,#000 80%,transparent 93%)}
+.scv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.shield .side{display:flex;align-items:center;gap:22px}
+.shield .hd{align-items:center}   /* the title is for screen readers only (the brand is in the site link): the eyebrow and the site link share one row */
+.shield .hd .side,.shield .side{margin-bottom:0!important}
+.shield a.verify{text-decoration:none}
+/* the chain's corner: the age at the block in view, ticking like a block height (a .hashes field). No pill: nothing here is an action.
+   The title is for screen readers only, as Shield's: the eyebrow and the age share one row */
+#chain .side{margin:0;display:flex;align-items:center;white-space:nowrap}
+#chain .age{font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-right:-.1em}   /* the label voice, one size: only the value changes colour */
+#chain .age b{font-weight:500;color:var(--ink)}   /* mono is already tabular: the digits tick in place */
+.panel .pp{margin:0;font-size:var(--prose);line-height:1.5;color:var(--mute);max-width:29em;text-wrap:pretty}
+@media (min-width:901px){
+  /* panels hang from a fixed top line, so the step title never hops between steps */
+  .panel{justify-content:flex-start;padding-top:40px}
+  .shield .panel{padding-top:72px}
+  /* the blocks share one cell: the tallest list sets where the hashes hang, so their line never moves and never drifts from the text */
+  #chain .panels{height:auto;display:grid}
+  #chain .panel{position:relative;grid-area:1/1}
+}
+
+/* ---------- mempool: each step includes one interest in the next block ---------- */
+.pool{position:relative;height:100dvh;overflow:hidden;contain:layout style;background:var(--bg)}
+/* the river dims to a whisper behind the block, so the stack has a quiet zone */
+.river{--hole:radial-gradient(ellipse 17vw 27vh at 50% 47%,rgba(0,0,0,.14) 50%,#000 100%);position:absolute;inset:0;z-index:0;display:flex;flex-direction:column;justify-content:space-between;padding:29vh 0 37vh;pointer-events:none;
+  -webkit-mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),var(--hole);-webkit-mask-composite:source-in;
+  mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),var(--hole);mask-composite:intersect}
+.river .row{white-space:nowrap;font:400 12.5px/1 var(--mono);color:var(--ghost);will-change:transform;display:flex;align-items:center}
+.river .row span{margin-right:30px;flex:none}
+.river .row span::before{content:attr(data-tx)}   /* made-up transactions: decoration, so CSS draws them and the page has no such text */
+.river .row b{flex:none;font-weight:500;color:var(--ink);border:1px solid var(--ink);border-radius:999px;padding:6px 11px 5px;margin-right:30px;background:var(--bg);transition:color .3s,border-color .3s}
+.river .row b::before{content:"○ ";color:var(--mute)}
+.river .row b.in{color:var(--ghost);border-color:var(--line)}
+.river .row b.in::before{content:"✓ ";color:var(--mute)}
+.phd{position:absolute;z-index:3;top:88px;left:var(--gut);right:var(--gut);display:flex;align-items:center;gap:16px;min-height:36px;contain:layout style}   /* the title is for screen readers only: the eyebrow, the meter's rail and its label share the chain's header line */
+.gas{flex:1;display:flex;align-items:center;gap:16px}   /* the meter is the header's hairline: it fills with gas used */
+.gas .label{margin-right:-.1em;white-space:nowrap}
+/* same dialect as the chain's rail: a hairline that fills with gas used */
+.gbar{flex:1;min-width:24px;height:1px;background:var(--line);position:relative}
+.gbar i{position:absolute;inset:0;background:var(--ink);transform-origin:left;transform:scaleX(0)}
+.pstage{position:absolute;inset:0;z-index:2;pointer-events:none}
+.pstage .scene{perspective:1800px}
+.pcap{--pt:clamp(28px,3vw,56px);position:absolute;z-index:3;left:16px;right:16px;bottom:max(24px,4vh);text-align:center;contain:layout style}
+.pk{font:500 11px/1.4 var(--mono);letter-spacing:.1em;color:var(--mute);min-height:1.4em}
+.pk,.pt,.pd{margin:0}
+.pt{font:600 var(--pt)/1.04 var(--sans);letter-spacing:-.035em;margin:12px 0;text-wrap:balance}
+.pd{color:var(--mute);font-size:var(--prose);line-height:1.45;text-wrap:balance}   /* prose: the same size as the panels' copy */
+/* The Easter egg's caption is two groups, what happened and the action, and every gap comes from the title's size as the
+   hero's do: the label hangs close to the title, and the button sits a full title size under its baseline. The button
+   arrives focused, so its ring is part of the composition */
+.pcap.egg .pt{margin:calc(var(--pt)*.2) 0 calc(var(--pt)*.83)}
+#eggHello{align-self:flex-start;min-height:clamp(44px,var(--pt),52px);padding:0 max(18px,var(--pt)*.52);margin-bottom:max(0px,3svh - 14px);font-size:clamp(14px,var(--pt)*.3,16px)}
+#eggHello .aw{display:inline-block}   /* it has the room the message bar's button doesn't */
+.egg-spark{position:absolute;left:50%;top:50%;width:1em;height:1em;margin:-.5em;background:var(--ink)}
+.egg-spark.star{clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.egg-spark.square{background:var(--bg);border:1.5px solid var(--ink)}
+.egg-spark.dash{height:.32em}
+.brick .lb{font-size:var(--face-size);letter-spacing:.08em}
+.brick i.s>.lb{opacity:var(--tf,1)} .brick i.e>.lb{opacity:var(--ts,1)} .brick i.t>.lb{display:contents}
+.brick .lid{font:600 1em/1 var(--sans);letter-spacing:-.04em;text-transform:none;opacity:0;display:inline-block;transform:rotate(180deg);transition:opacity .5s}
+.proposed .brick .lid{opacity:1}
+
+/* ---------- footer: exactly one screen ---------- */
+/* the footer is a dark sheet in both themes, so it carries its own text steps */
+footer,#nav.foot{--f-ink:#EDEDED;--f-link:#BDBDB8;--f-mute:#8A8A86;--f-dim:#6A6A66;--f-rule:#232322}
+main:focus,footer:focus{outline:none}   /* where a jump leaves the keyboard: a place, not a control */
+footer{position:relative;height:100dvh;background:var(--foot);color:var(--f-ink);overflow:hidden;contain:layout style;border-radius:28px 28px 0 0;box-shadow:inset 0 1px 0 var(--fedge,transparent)}
+footer .label{color:var(--f-mute)}
+.fin{height:100%;max-width:var(--maxw);margin:0 auto;padding:max(84px,11vh) var(--pad) 0;display:flex;flex-direction:column}
+.ftop{display:flex;justify-content:space-between;align-items:end;gap:40px;flex-wrap:wrap}
+.gm{font:600 clamp(56px,min(9.5vw,12.5vh),150px)/.9 var(--sans);letter-spacing:-.05em;margin:12px 0 0}
+.gm .mask{padding-bottom:.08em;margin-bottom:-.08em}
+.gm .mask:first-child{padding:0 0 .15em .1em;margin:0 0 -.15em -.12em} .gm .mask:last-child{margin:.1em 0 -.08em -.025em;word-spacing:-.03em}   /* optical: the italic g's bowl and the C on the edge; .1em of air under the g's loop, and a slightly narrower word space, since the y already opens the gap before “hi”; the pads keep the g's tail (−.07em left, .23em down) inside the clip, and the margins give them back */
+.gm .dim{color:var(--f-dim);font-family:var(--serif);font-style:italic;font-weight:500;letter-spacing:-.03em;vertical-align:.01em;position:relative;top:-.07em}   /* the one serif. −.05em knots an italic's joins; −.03em keeps g, m and the stop apart. .01em sets its shallower box on Geist's strut, so the line can't grow; the paint-only lift keeps the g's loop off the C */
+.fcta{display:flex;align-items:center;gap:36px;margin-bottom:calc(clamp(56px,min(9.5vw,12.5vh),150px)*.1)}   /* orb bottom on the baseline of "hi." */
+.orb{all:unset;cursor:pointer;width:140px;height:140px;border-radius:50%;background:var(--f-ink);color:var(--foot);display:grid;place-items:center;text-align:center;font:500 15px/1.2 var(--sans);flex:none}
+.orb:focus-visible{outline:1.5px solid var(--f-ink);outline-offset:4px}
+.orb{position:relative}
+.orb::after,.totop .ta::after{content:"";position:absolute;inset:0;border:1.5px solid var(--foot);border-radius:50%;pointer-events:none;opacity:0;transition:transform .24s var(--out),opacity .14s}
+.orb:is(:focus-visible,:active)::after{transform:scale(.89);opacity:1}
+@media (hover:hover){.orb:hover::after{transform:scale(.91);opacity:1}}
+.orb:is(:active,.pressed)::after{opacity:1;transform:scale(.84)}
+.totop .ta{position:relative}
+.totop .ta::after{border-color:var(--f-ink)}
+.totop:is(:active,:focus-visible) .ta::after{transform:translateY(-6px);opacity:.85}
+.fbar{position:relative}
+.fbar::before{content:"";position:absolute;top:-1px;left:0;right:0;height:1px;background:var(--f-mute);transform-origin:left;transform:scaleX(var(--close,0));opacity:var(--wet,0)}
+.orb span{display:block;pointer-events:none}
+.flinks{display:flex;flex-direction:column;gap:8px;font:400 14px/1.3 var(--mono)}
+.flinks a{text-decoration:none;color:var(--f-link);padding-block:4px;background:linear-gradient(currentColor,currentColor) 0 calc(100% - 4px)/0 1px no-repeat;transition:color var(--t1),background-size var(--t2) var(--out);justify-self:start;width:max-content}
+.flinks a:focus-visible{color:var(--f-ink);background-size:100% 1px}
+@media (hover:hover){.flinks a:hover{color:var(--f-ink);background-size:100% 1px}}
+.wmbox{flex:1;min-height:0;padding:3vh 0 2.4vh;overflow:hidden}
+.bigwm{display:block;width:100%;height:100%;color:var(--f-ink)}
+/* three fields on one rule: the middle one sits on the page's centre line, not halfway between its neighbours */
+.fbar{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;padding:20px 0 26px;font:400 12.5px/1.4 var(--mono);color:var(--f-mute);border-top:1px solid var(--f-rule)}
+.fbar>:last-child{justify-self:end}
+/* back to the first screen: a round arrow in the bar, the jump skips the middle like the nav's wordmark does */
+.fend{display:flex;align-items:center;gap:20px}
+.totop{display:inline-flex;align-items:center;gap:10px;color:var(--f-link);text-decoration:none;margin:-10px 0}
+.totop .ta{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--f-dim);border-radius:50%;font:400 15px/1 var(--mono);color:var(--f-ink);transition:background var(--t1),color var(--t1),border-color var(--t1),transform var(--t2) var(--out)}
+.totop:focus-visible{outline:none}.totop:focus-visible .ta{outline:1.5px solid var(--f-ink);outline-offset:3px}
+@media (hover:hover){.totop:hover{color:var(--f-ink)}.totop:hover .ta{background:var(--f-ink);color:var(--foot);border-color:var(--f-ink);transform:translateY(-3px)}}
+
+/* The reference layout keeps its two columns down to a laptop. */
+@media (max-height:760px){
+  .lede{margin:12px 0 24px}
+  .panels{margin-top:56px}
+  .panel{padding-top:24px}
+  .shield .panel{padding-top:48px}
+  .panel h3{margin-block:12px}
+  .hashes{padding-top:16px}
+}
+@media (max-width:1100px){.shield .panels{padding-right:28px}.hashes{padding-top:16px}}
+@supports (text-box:trim-both cap alphabetic){
+  .state{text-box:trim-both cap alphabetic}
+  h2,.gm{text-box:trim-both cap alphabetic}
+  .gm{margin:calc(12px + .095em) 0 .095em}
+  .hey{margin-bottom:calc(var(--hs)*.425)}
+  .lede{margin-top:calc(var(--hs)*.445)}
+  @media (max-height:760px){.lede{margin-top:calc(12px + var(--hs)*.125)}}
+}
+
+/* Compact frames keep the ruled edges. The scene and copy share the space between them.
+   The cameras read --compact and --stacked when ScrollTrigger releases its pins. */
+.brief{display:none}
+.hd .extra,.phd .extra{margin-left:.7em}
+@media (max-width:900px), (max-height:640px), (max-aspect-ratio:9/10){
+  :root{
+    --compact:1;--pad:clamp(16px,5.25vw,40px);
+    --head:clamp(62px,9svh,96px);--foot-gap:clamp(12px,2.5svh,36px);
+    --title:clamp(26px,3.7vw,38px);--prose:clamp(15px,1.95vw,17px);--poster:clamp(54px,min(9.4vw,15svh),92px);
+  }
+  .steps,.peek{display:none}
+  nav .in{padding-block:clamp(14px,2.35svh,22px)}
+  nav .wm{width:clamp(68px,19vw,88px)}
+  #nav.foot::before{opacity:1}
+  #nav.foot:not(:has(:focus-visible)){transform:translateY(calc(-100% - 8px))}   /* on short frames the line under the word hangs below the bar */
+  .hero{padding:var(--head) var(--gut) clamp(12px,3svh,42px)}
+  .hleft{--hs:min(4.95vw,8.8svh,56px);width:min(50%,510px)}
+  .state .l2{display:inline}
+  .hey{margin-bottom:calc(var(--hs)*.38)}
+  .lede{margin:calc(var(--hs)*.4) 0 calc(var(--hs)*.58)}
+  .txf{width:100%}
+  .txbar{padding:5px 5px 5px 16px}
+  .txbar input{font-size:14px}
+  .btn{padding:14px 16px;font-size:14px;min-height:44px}
+  .txfoot{padding-top:10px;font-size:12.5px}
+  .marquee{padding:clamp(10px,1.8svh,16px) 0}
+  .track{font-size:clamp(19px,min(5.2vw,2.8svh),27px)}
+  .track .o{color:var(--faint)}
+
+  .chain .hd,.phd{top:var(--head);gap:12px}
+  .hd>div:first-child,.phd>div:first-child{min-width:min(188px,24vw);white-space:nowrap}
+  .verify{position:relative}
+  .verify::after{content:"";position:absolute;inset:-6px}
+  .progress{bottom:var(--foot-gap);gap:12px}
+  .progress .label{min-width:min(188px,24vw);white-space:nowrap}
+  .progress .ticks{--tick:clamp(24px,6.8vw - 2px,32px);margin-right:calc(5px - var(--tick)/2)}
+  .progress .ticks button{width:var(--tick)}
+  .chain .grid{padding:calc(var(--head) + 36px) 0 calc(var(--foot-gap) + 44px);gap:clamp(16px,3.5vw,36px);grid-template-columns:1.15fr 1fr}
+  .shield .grid{grid-template-columns:1fr 1fr}
+  .stage{max-height:none}
+  .shield .stage{mask-image:linear-gradient(#000 86%,transparent 100%)}
+  /* All steps occupy one grid cell. The tallest fixes the text baseline across the sequence. */
+  .chain .panels{height:auto;margin:0;padding:0;display:grid}
+  .chain .panel{position:relative;grid-area:1/1;justify-content:flex-start;padding:0}
+  .panel h3:not(.big){font-size:var(--title)}
+  .pcap{--pt:var(--title)}
+  .panel h3,.pt{margin-block:clamp(12px,1.9svh,20px)}
+  .panel .pp,.panel li,.pd{font-size:var(--prose);line-height:1.45}
+  .panel li{grid-template-columns:40px 1fr}
+  .hashes{display:none}
+
+  .pool{--caption:clamp(164px,22svh,242px)}
+  .pstage,.river{top:calc(var(--head) + 36px);bottom:var(--caption)}
+  .river{padding:0;margin-block:auto;height:min(31svh,380px);--hole:radial-gradient(ellipse 46% 70%,rgba(0,0,0,.12) 55%,#000 100%)}
+  .pcap{bottom:calc(var(--foot-gap) + 10px);left:var(--gut);right:var(--gut)}
+  .pd{min-height:2.9em}
+
+  .fin{padding:clamp(28px,7.5svh,100px) var(--pad) 0}
+  .ftop{gap:24px;flex-wrap:nowrap}
+  .gm{font-size:clamp(46px,min(8.1vw,12svh),120px)}
+  .fcta{gap:clamp(16px,3.5vw,32px);margin-bottom:0}
+  .orb{width:clamp(92px,13vw,132px);height:auto;aspect-ratio:1;font-size:clamp(12.5px,1.7vw,15px)}
+  .flinks{font-size:clamp(12.5px,1.65vw,14px);gap:0;white-space:nowrap}
+  .flinks a{padding-block:12px;background-position:0 calc(100% - 12px)}
+  .wmbox{padding:2.5svh 0}
+  .fbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 0 24px}
+  .totop .tl{display:none}
+  .fend{gap:16px}
+}
+@media (min-width:901px) and (max-width:1023px){
+  .ftop{gap:24px}
+  .fcta{gap:24px}
+  .orb{width:120px;height:120px;font-size:14px}
+  .flinks{font-size:13px}
+}
+
+/* Portrait: the ledger above the two lines, the button under their full measure. */
+@media (max-aspect-ratio:9/10), (max-width:679px) and (height > 540px), (max-width:519px){
+  :root{--stacked:1;--title:clamp(26px,min(8.25vw,4.6svh),46px);--prose:clamp(15px,min(4.1vw,2.3svh),18px);--poster:clamp(58px,min(21vw,11svh),132px)}
+  .hleft{--hs:min(10vw,6.55svh,80px);width:min(100%,var(--hs)*9)}
+  .hey{margin-bottom:calc(var(--hs)*.45)}
+  .lede{margin:calc(var(--hs)*.48) 0 calc(var(--hs)*.65)}
+  .chain .grid{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:clamp(8px,2svh,28px);padding-bottom:clamp(72px,12svh,170px)}
+  .chain .stage{order:-1}
+  .chain .panels{min-height:24svh}
+  .panel ul{--gap:clamp(8px,1.2svh,16px)}
+  .panel li{grid-template-columns:clamp(38px,10vw,52px) 1fr}
+  .panel .pp{max-width:32em}
+  .ftop{flex-direction:column;align-items:flex-start;gap:clamp(24px,max(5.5svh,22svh - 21vw),132px)}
+  .gm{font-size:min(16.2vw,13svh,250px)}
+  .fcta{gap:clamp(16px,5vw,40px)}
+  .orb{width:clamp(88px,min(28vw,16svh),148px);font-size:clamp(12.5px,3.5vw,16px)}
+  .flinks{font-size:clamp(12.5px,3vw,15px)}
+  .flinks a{padding-block:14px;background-position:0 calc(100% - 14px)}
+}
+@media (min-width:660px) and (min-height:940px) and (max-aspect-ratio:9/10), (max-width:599px) and (min-height:780px){
+  .hashes{display:grid}
+}
+@media (max-width:779px){
+  #foot{display:none}
+  .totop .tl{display:inline}
+}
+@media (max-width:599px){
+  /* the bars alone say pause: the word goes first */
+  #motionBtn .w{display:none}
+  #motionBtn{margin-inline:5px 12px}
+  #motionBtn::after{inset:-16px -18.5px}
+  .hd>div:first-child,.phd>div:first-child{min-width:0}
+  .progress .label{min-width:8.8em}
+  .fin{padding-top:clamp(20px,4svh,40px)}
+  .fbar{display:grid;grid-template-columns:1fr auto;gap:4px;padding:18px 0 max(20px,env(safe-area-inset-bottom))}
+  .fend{display:contents}
+  .totop{grid-column:2;grid-row:1/3;margin:0}
+  .totop .ta{width:44px;height:44px}
+}
+/* The nav loses links from the near end: Shield is one swipe away, then Career. Interests and Contact always stay */
+@media (max-width:479px){nav .r [data-to="1"]{display:none}}
+@media (max-width:389px){nav .r [data-to="2"]{display:none}}
+@media (min-width:390px) and (max-width:539px), (max-width:359px){
+  nav .wm{width:min(19vw,90vw - 284px,88px)}   /* 15px from Career on a 390px phone */
+  nav .r{gap:14px}
+  nav .r a::after{inset-inline:-7px}
+  nav .r [data-to="4"]::after{right:0}
+  #motionBtn{margin-inline:5px 20px}
+}
+@media (max-width:459px){
+  .flinks{font-size:clamp(12.5px,3.5vw,15px)}
+  .hd .extra,.phd .extra,.verify .full{display:none}
+  .verify .brief{display:inline}
+  .chain .hd,.phd,.gas{gap:10px}
+  .totop .tl{display:none}
+}
+@media (max-width:459px), (min-width:680px) and (max-width:779px) and (min-aspect-ratio:9/10){
+  .flinks .full{display:none}
+  .flinks .brief{display:inline}
+}
+@media (max-width:419px), (max-width:799px) and (min-aspect-ratio:9/10){
+  .btn .aw{display:none}
+  .btn{padding-inline:13px}
+  .txbar input{font-size:13px}
+}
+@media (max-width:359px){
+  nav .wm{width:62px}
+  .progress{gap:8px}
+  .progress .ticks button::before{width:7px;height:7px}
+  .panel li{grid-template-columns:34px 1fr}
+  .fcta{gap:14px}
+}
+@media (max-height:700px) and (max-width:900px){
+  .hero{padding-bottom:10px}
+  .lede{margin:calc(var(--hs)*.38) 0 calc(var(--hs)*.5)}
+  .chain .grid{padding-bottom:calc(var(--foot-gap) + 50px);row-gap:10px}
+  .panel h3,.pt{margin-block:10px}
+  .panel ul{--gap:6px}
+  .panel li,.panel .pp{font-size:14.5px;line-height:1.4}
+  .chain .panels{min-height:0}
+  .ftop{gap:20px}
+  .flinks a{padding-block:10px;background-position:0 calc(100% - 10px)}
+}
+@media (max-width:599px) and (height > 540px){
+  /* Share spare height around the contact row, even when “Come say hi.” wraps. */
+  .ftop{flex:1 0 auto;gap:8px}
+  .gm{text-box-trim:none;margin:12px 0 0}
+  .fcta{margin-block:auto}
+  .wmbox{flex:0 1 auto;padding-top:8px}
+  /* Move the outer labels inward. Each link keeps its own 44px tap area. */
+  .flinks{line-height:20px}
+  .flinks a{--below:12px;padding-block:calc(24px - var(--below)) var(--below);background-position:0 calc(100% - var(--below))}
+  .flinks a:first-child{--below:0px}
+  .flinks a:last-child{--below:24px}
+  .flinks a span{pointer-events:none}   /* enlarged text can extend into the neighbouring link */
+}
+
+/* Short screens: set the copy beside the drawing, with the same left and right edges. */
+@media (max-height:540px){
+  :root{--head:clamp(42px,11svh,58px);--foot-gap:clamp(2px,1.5svh,8px);--pad:clamp(16px,3.6vw,40px);--title:clamp(23px,min(4vw,7.4svh),32px);--prose:14px}
+  nav .in{padding-block:9px}
+  nav .wm{width:62px}
+  .hero{padding-top:calc(var(--head) + 6px);padding-bottom:clamp(12px,5svh,28px)}
+  .hleft{--hs:min(5vw,10svh,54px);width:min(49%,500px)}
+  .hey{margin-bottom:calc(var(--hs)*.34)}
+  .lede{font-size:var(--prose);margin:calc(var(--hs)*.34) 0 calc(var(--hs)*.44)}
+  .txbar{padding:4px 4px 4px 13px}
+  .btn{font-size:13px;padding:10px 14px;min-height:40px}
+  .txf:not([data-mail="opened"],[data-mail="stuck"]) .txfoot{display:none}
+  .marquee{padding:8px 0}
+  .chain .grid{padding-bottom:calc(var(--foot-gap) + 48px);column-gap:16px}
+  .panel h3,.pt{margin-block:8px}
+  .panel .pp,.panel li{font-size:14px;line-height:1.37}
+  .panel li{grid-template-columns:36px 1fr;gap:8px}
+  .panel ul{--gap:5px}
+  .fin{padding-top:clamp(18px,5.5svh,28px)}
+  .ftop{gap:16px}
+  .gm{font-size:min(8vw,13svh)}
+  .orb{width:clamp(82px,12vw,106px);font-size:12.5px}
+  .fcta{gap:14px}
+  .flinks{font-size:12.5px}
+  .flinks a{padding-block:8px;background-position:0 calc(100% - 8px)}
+  .fbar{padding-block:14px 16px;font-size:12px}
+  .wmbox{padding:2svh 0 3svh}
+}
+@media (max-height:540px) and (min-width:520px){
+  .hey{width:max-content}
+}
+@media (max-height:540px) and (min-width:520px){
+  .pstage,.river{left:48%;right:var(--gut);bottom:var(--head)}
+  .river{height:min(42svh,180px)}
+  .pcap{top:calc(var(--head) + 36px);bottom:var(--head);right:53%;display:flex;flex-direction:column;justify-content:center;text-align:left}
+  .pd{max-width:28em;text-wrap:pretty}
+}
+@media (max-height:540px) and (min-width:520px) and (max-width:679px){
+  .chain .grid{grid-template-columns:1.55fr 1fr}
+  .shield .grid{grid-template-columns:1fr 1.4fr}
+  .panel li{display:block}
+  .panel li .tid{display:none}
+  .flinks .full{display:none}
+  .flinks .brief{display:inline}
+}
+@media (max-height:540px) and (max-width:519px){
+  .hleft{--hs:min(10vw,7svh,36px);width:min(100%,380px)}
+  .gm{font-size:min(16.2vw,11svh)}
+  .panel li{display:block}
+  .panel li .tid{display:none}
+  .chain .grid{row-gap:4px}
+  .pool{--caption:116px}
+  .river{height:26svh}
+  .pcap{bottom:12px}
+  .pd{min-height:0}
+}
+/* A shallow browser window or a folded phone can lose another toolbar's worth of room. */
+@media (max-height:319px), (max-width:519px) and (max-height:400px){
+  .marquee{display:none}
+  #chain .hd{clip-path:inset(50%);height:1px;min-height:0;overflow:hidden}
+  #chain .grid{padding-top:var(--head);padding-bottom:calc(var(--foot-gap) + 44px)}
+  .panel li,.panel .pp{font-size:13.5px;line-height:1.3}
+  .panel h3,.pt{margin-block:6px}
+  .panel ul{--gap:4px}
+  .fin{padding-top:16px}
+  .fbar{padding-block:16px}
+  .ftop{gap:10px}
+}
+@media (max-width:519px) and (max-height:400px){
+  .lede{margin-block:0 14px}
+  .ftop .label{display:none}
+  .gm{font-size:min(16vw,10svh);margin-top:0}
+  .flinks a{padding-block:6px}
+  .fcta{gap:14px}
+  .pool{--caption:100px}
+  .river{display:none}
+}
+@media (max-width:340px){.progress .label{letter-spacing:0}}   /* a forged block's label is long, and the diamonds keep their 24px */
+@media (max-width:309px){
+  :root{--pad:12px}
+  #themeBtn{display:none}   /* it follows the system, the pause has to stay */
+  #motionBtn{margin-right:7px}
+  .shield .hd{justify-content:space-between}
+  .shield .hr{display:none}
+  .orb{width:74px;font-size:11px}
+  .flinks{font-size:11.5px}
+  .fcta{gap:10px}
+  .progress .label{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .txvia .q{display:none}
+}
+/* ---------- the letter: touching the bar turns the hero into the page you write on. Nothing opens over the page: the
+   kicker's slot says who it's to, your subject takes the headline's place at the headline's size, your body takes the lede's,
+   and the bar stays where it was, as the platen the paper rises out of. The copy is selected first, the way an editor selects
+   all before you type over it. Signing turns the words into the bytes they are, hex in mono, and folds them into the bar ---------- */
+.letter{display:none;flex-direction:column;min-height:0}
+.composing .letter{display:flex;position:absolute;left:0;right:0;bottom:100%;opacity:0;pointer-events:none}   /* focusable before the swap, so typing starts on the first frame */
+.writing .letter{position:relative;bottom:auto;opacity:1;pointer-events:auto}
+.writing .hleft>.hey,.writing .hleft>.state,.writing .hleft>.lede{display:none}
+.composing .hleft{position:relative}
+.writing .hbot{flex:1;min-height:0;align-items:stretch}
+.writing .hleft{justify-content:flex-end}
+.txbar,.lt-x,.lt-clr{-webkit-tap-highlight-color:transparent}
+.lt-to{display:flex;align-items:center;gap:12px;margin:0 0 14px;font:400 12.5px/1 var(--mono);white-space:nowrap}
+.lt-to .label{color:var(--faint)}
+.lt-to #ltTo{color:var(--ink);overflow:hidden;text-overflow:ellipsis}
+.lt-x{all:unset;position:relative;margin-left:auto;cursor:pointer;font:400 11px/1 var(--mono);color:var(--mute);border:1px solid var(--dim);padding:5px 7px 4px;transition:color var(--t1),border-color var(--t1),background var(--t1)}   /* a key cap, square like the step keys: the way out */
+.lt-x::after{content:"";position:absolute;inset:-14px -10px}
+/* the way to start over: a word, not a key, so it never reads as the way out. Only there when there's something to clear, and undoable for a moment */
+.lt-clr{all:unset;position:relative;margin-left:auto;cursor:pointer;color:var(--mute);background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:color var(--t1),background-size var(--t2) var(--out)}
+.lt-clr::after{content:"";position:absolute;inset:-14px -8px}
+.lt-clr+.lt-x{margin-left:0}
+.lt-clr.off{visibility:hidden}
+.lt-clr.undo{color:var(--ink)}
+@media (hover:hover){.lt-clr:hover{color:var(--ink);background-size:100% 1px}}
+.lt-clr:focus-visible{color:var(--ink);outline:1.5px solid var(--ink);outline-offset:4px}
+@media (hover:hover){.lt-x:hover{color:var(--ink);border-color:var(--ink)}}
+.lt-x:focus-visible{outline:1.5px solid var(--ink);outline-offset:3px}
+.lt-x.nudge{color:var(--bg);background:var(--ink);border-color:var(--ink)}   /* a scroll while writing lights the way out, as a held step key lights */
+.lt-f{all:unset;display:block;box-sizing:border-box;width:100%;resize:none;color:var(--ink);caret-color:var(--ink);white-space:pre-wrap;overflow-wrap:break-word;cursor:text}
+.lt-f::placeholder{color:var(--faint);transition:color var(--t1)}
+.lt-body.want::placeholder{color:var(--ink)}   /* an empty letter isn't signed: the body asks for words */
+.has-cursor.cursor-on .lt-f{cursor:text!important}
+.cursor-text .cursor,.cursor-text .ring{opacity:0!important}   /* over the fields the system's I-beam points, as a text field's should */
+.lt-sub{flex:none;font:600 clamp(28px,8vw,36px)/1 var(--sans);letter-spacing:-.045em;margin:0 0 14px -.04em;max-height:2.15em;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.lt-body{flex:0 1 auto;min-height:4.5em;font:400 var(--lede)/1.5 var(--sans);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding-bottom:4px}
+.writing .txf{margin-top:24px}
+.lt-sel{position:fixed;left:0;top:0;background:#fff;mix-blend-mode:difference;pointer-events:none;z-index:70;transform-origin:0 50%}   /* the selection: white under difference is ink on ground, as ::selection is, in both themes */
+.lt-mir{position:fixed;left:0;top:0;overflow:hidden;pointer-events:none;z-index:61;color:var(--ink);white-space:pre-wrap;overflow-wrap:break-word;transform-origin:50% 100%}
+.lt-mir i{font-style:normal;display:inline-block;white-space:nowrap;text-align:left}
+.lt-mir i.hx{transform:translateX(var(--shift,0));vertical-align:bottom;font-family:var(--mono);font-size:var(--hex-size);font-weight:400;letter-spacing:0;color:var(--mute)}
+@property --mx{syntax:"<length>";inherits:false;initial-value:0px}
+@property --mt{syntax:"<length>";inherits:false;initial-value:0px}
+.ledger.masked{--m:linear-gradient(90deg,transparent var(--mx),#000 calc(var(--mx) + 160px)),linear-gradient(180deg,#000 calc(var(--mt) - 120px),transparent var(--mt));-webkit-mask:var(--m);mask:var(--m);transition:--mx .6s var(--out),--mt .45s var(--out)}   /* the ledger clears out of the paper: it stays above the letter and right of it */
+@media (min-width:901px){
+  .lt-to{margin-bottom:calc(var(--hs)*.3)}
+  .lt-sub{font-size:var(--hs);line-height:.96;margin:0 0 calc(var(--hs)*.32) -.08em}
+  .lt-body{line-height:1.45;letter-spacing:-.011em}   /* the lede's size, in ink: what you say takes the place of what he says */
+  .writing .txf{margin-top:calc(var(--hs)*.56)}
+}
+/* Keep the hero, nav and marquee in place. Only the paper makes room for the keyboard. */
+@media (max-width:900px), (max-height:640px), (max-aspect-ratio:9/10), (pointer:coarse){
+  .writing .hbot{container:paper / size;margin-top:var(--paper-top,0px);margin-bottom:var(--paper-lift,0px)}
+  .writing .lt-body{min-height:3em}
+  .writing .lt-sub{font-size:clamp(28px,var(--hs),52px);line-height:1.06}
+  .writing .txf{margin-top:18px;flex:none}
+}
+@media (max-width:359px){
+  .lt-to{gap:8px}
+  .lt-to .label{display:none}
+  .lt-x,.lt-clr{flex:none}
+}
+@container paper (max-height:330px){
+  .writing .lt-to,.writing .lt-sub{margin-bottom:10px}
+  .writing .lt-sub{font-size:26px;max-height:1.2em}
+  .writing .lt-body{min-height:1.6em}
+  .writing .txf{margin-top:10px}
+  .writing .txfoot{display:none}
+}
+@container paper (max-height:185px){
+  .writing .lt-sub{font-size:21px}
+  .writing .lt-to,.writing .lt-sub{margin-bottom:6px}
+  .writing .txf{margin-top:6px}
+}
+@container paper (max-height:155px){
+  .writing .txbar{padding-block:2px}
+  .writing .btn{min-height:36px;padding-block:8px}
+}
+/* Above a landscape keyboard, keep the address and bar together and type beside them. */
+@container paper (max-height:155px) and (min-width:440px){
+  .writing .hleft{position:static;width:min(49%,500px)}
+  .writing .letter{position:absolute;inset:0}
+  .writing .lt-to{position:absolute;top:0;left:0;width:min(49%,500px);margin:0}
+  .writing .lt-sub,.writing .lt-body{margin-left:auto;width:46%}
+  .writing .txf{position:relative;margin-top:0}
+}
+@container paper (max-height:155px) and (width < 440px){
+  .writing .lt-to{position:absolute;right:0;top:0;gap:10px}
+  .writing .lt-to :is(.label,#ltTo){display:none}
+  .writing .lt-sub{width:calc(100% - 105px)}
+}
+/* ---------- transitions (see Fx in the script): the scrim the screen you leave sinks under ---------- */
+.fx-w{display:inline-block;transform-origin:50% 100%}   /* a word while it settles in (a Web Animation composites it only while it runs) */
+.fx-close{position:fixed;top:0;left:0;right:0;height:6px;border-block:1px solid var(--ink);pointer-events:none;z-index:12}
+.progress .ticks button.pending::before{outline:1px solid currentColor;outline-offset:2px}
+.fx-dim{position:fixed;inset:0;z-index:1;background:#000;opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+
+/* ---------- print: the page becomes a one-page CV ---------- */
+@page{size:A4;margin:13mm 18mm}
+@media print{
+  html,body{color-scheme:light!important;background:#fff!important;color:#111!important;overflow:visible!important;height:auto!important}
+  body>*:not(.cv){display:none!important}
+  .cv{display:block!important;font:400 9.5pt/1.4 var(--sans);color:#111}
+  .cv header{border-bottom:1px solid #111;padding-bottom:4mm;margin-bottom:4.5mm}
+  .cv h1{font:600 24pt/1 var(--sans);letter-spacing:-.04em;margin:0 0 2.5mm -.04em}
+  .cv p{margin:0}
+  .cv header p+p{font:400 8pt/1.4 var(--mono);color:#444;margin-top:1.5mm}
+  .cv h2{font:500 7.5pt/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#555;margin:4.5mm 0 2.2mm;break-after:avoid}
+  .cv div{break-inside:avoid;margin:0 0 2.2mm}
+  .cv h3{display:flex;justify-content:space-between;gap:6mm;font:600 11pt/1.3 var(--sans);letter-spacing:-.015em;margin:0 0 .6mm}
+  .cv h3 span{font:400 8pt/1.7 var(--mono);letter-spacing:0;color:#555}
+  .cv ul{margin:0;padding:0 0 0 4mm}
+  .cv li::marker{color:#999}
+}

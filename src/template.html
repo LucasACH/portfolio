@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESCRIPTION}}">
+<link rel="canonical" href="{{URL}}">
+<link rel="alternate" type="text/markdown" href="/index.md">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{NAME}}">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="{{URL}}">
+<meta property="og:title" content="{{TITLE}}">
+<meta property="og:description" content="{{DESCRIPTION}}">
+<meta property="og:image" content="{{OG_IMAGE}}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{OG_ALT}}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{TITLE}}">
+<meta name="twitter:description" content="{{DESCRIPTION}}">
+<meta name="twitter:image" content="{{OG_IMAGE}}">
+<meta name="twitter:image:alt" content="{{OG_ALT}}">
+<meta name="theme-color" content="#F4F4F2">
+<script>try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}try{document.querySelector('meta[name="theme-color"]').content=(document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))==="dark"?"#0B0B0B":"#F4F4F2"}catch(e){}</script>
+<script type="application/ld+json">{{JSONLD}}</script>
+<style>{{FONTS_CSS}}{{CSS_CRITICAL}}</style>
+{{CSS_DEFER}}
+<noscript><style>.intro,.steps,.sbar,nav .r button{display:none!important}#nav{position:absolute}.chain,.pool,footer{height:auto;min-height:100dvh}.stage,.pstage,.progress{display:none}.river,.pcap,.gas{display:none}.pool ul.sr{position:static;list-style:none;width:auto;height:auto;margin:0;padding:148px var(--gut) 48px;overflow:visible;clip-path:none;white-space:normal;line-height:2}.chain .grid{height:auto;grid-template:none;padding-block:124px 24px}.panels{height:auto}.chain .panel{position:static;grid-area:auto;visibility:visible;opacity:1;margin:24px 0}</style></noscript>
+<link rel="preload" href="/{{JS_FILE}}" as="script" fetchpriority="low">
+</head>
+<body>
+<!--email_off-->
+<a class="sr skip" href="#top">Skip to content</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="wm"><path id="wmLetters" d="M92,72h44.99c11.05,0,20,8.95,20,20v541.13c0,60.29,21.5,87.09,67.49,87.09s67.49-26.8,67.49-87.09v-189.18c0-11.04,8.95-19.99,20-19.99h45c11.04,0,19.99,8.95,19.99,19.99v189.18c0,60.29,21.5,87.09,67.49,87.09s67.5-26.8,67.5-87.09v-189.18c0-11.04,8.95-19.99,19.99-19.99h45c11.05,0,20,8.95,20,19.99v210.58c0,85.19-58.1,135.38-152.49,135.38-43.19,0-78.78-10.51-104.68-30.07-3.13-2.36-7.47-2.36-10.6,0-25.91,19.56-61.49,30.07-104.69,30.07-94.39,0-152.48-50.19-152.48-135.38V92C72,80.95,80.95,72,92,72ZM1152.15,789.95q-56.3,0-90.49-25.8t-34.2-72.07,28.83-72.39,87.82-37.53l112.2-22.19c3.75-.74,6.47-4.03,6.31-7.85q-1.4-33.31-17.29-50.74-17.43-19.11-51.62-19.1-30.83,0-48.6,14.41-12.24,9.93-19.23,25.74c-3.84,8.7-12.08,15.16-21.59,14.73l-47.8-2.21c-12.14-.56-21.11-11.79-17.29-23.33q13.56-40.96,46.59-65.21,41.56-30.5,107.92-30.49,76.42,0,115.63,38.53,39.22,38.55,39.22,110.28v130.04q0,14.07,5.02,19.44,5.03,5.36,15.08,5.36h6.27c2.83,0,5.13,2.3,5.13,5.13v51.24c0,3.57-2.3,6.71-5.82,7.22-2.07.3-4.48.56-7.25.76q-9.06.68-18.43.67-22.13,0-39.55-7.04-17.43-7.03-26.82-24.79-3.28-6.23-5.42-14.03c-.96-3.54-6.47-4.39-8.48-1.32q-4.81,7.33-11.23,14.01-17.76,18.43-44.58,28.48Q1185.66,789.95,1152.15,789.95ZM1568.51,789.95q-54.31,0-90.16-15.41-35.88-15.41-54.63-42.9-13.11-19.18-18.37-41.96c-2.54-11,6.24-20.81,17.52-21.32l49.48-2.27c10.12-.46,18.67,6.85,22.26,16.31q6.1,16.1,18.26,26.45,18.1,15.41,56.31,15.41,30.16,0,45.91-9.72,15.75-9.72,15.75-30.49,0-12.08-5.69-20.11-5.7-8.06-22.13-14.08-16.42-6.03-47.92-12.07-54.31-9.39-85.14-23.13-30.82-13.73-43.23-34.51-12.41-20.79-12.4-51.63,0-50.27,38.54-81.44,38.55-31.16,112.95-31.16,51.62,0,84.8,16.42,33.17,16.42,50.27,43.57,11.73,18.61,16.67,40.24c2.52,11.01-6.26,20.85-17.55,21.37l-52.32,2.42c-7.81.36-14.24-5.77-16.04-13.38q-2.02-8.59-6.17-16.13-7.38-13.41-22.12-21.11-14.75-7.71-38.88-7.71-30.16,0-45.92,12.06-15.74,12.07-15.75,32.17,0,14.09,6.37,23.47,6.37,9.38,21.78,15.08,15.42,5.7,42.24,10.39,54.97,8.05,87.14,22.13,32.18,14.06,45.92,35.18,13.74,21.12,13.74,50.62,0,51.6-41.22,79.43Q1637.55,789.96,1568.51,789.95ZM828.97,789.95q-53.62,0-93.17-23.11-39.55-23.13-61.34-65.37-21.78-42.23-21.78-98.53,0-56.31,21.78-98.21,21.79-41.89,61.34-65.35,39.55-23.46,93.17-23.46,45.59,0,81.11,16.08,35.53,16.09,57.98,45.92,16.71,22.18,23.96,51.61c2.77,11.27-5.99,21.64-17.58,22.26l-49.02,2.6c-10.24.54-18.97-6.85-22.15-16.6q-7.03-21.52-22.35-34.4-21.12-17.76-51.95-17.76-41.56,0-64.35,31.17-22.79,31.16-22.79,86.14,0,55.64,22.79,86.47,22.79,30.83,64.35,30.83,31.51,0,52.62-18.1,15.73-13.48,22.35-38.12c2.71-10.1,11.52-17.82,21.96-17.34l48.36,2.2c11.66.53,20.51,10.92,17.77,22.26q-7.19,29.71-23.63,53.12-22.12,31.51-57.65,48.6Q875.23,789.96,828.97,789.95ZM1169.58,727.62q28.82,0,49.6-11.4,20.79-11.4,32.18-31.5,11.4-20.12,11.4-47.6v-11.06c0-4.68-4.29-8.18-8.87-7.25l-83.64,16.97q-28.83,6.03-41.23,17.77-12.4,11.73-12.4,30.5,0,20.78,13.74,32.17Q1144.1,727.62,1169.58,727.62Z"/><circle id="wmDot" cx="1794" cy="745.98" r="44"/></g>
+<g id="cubeicon"><path d="M12 2 21 7v10l-9 5-9-5V7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 7l9 5 9-5M12 12v10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></g>
+</defs></svg>
+
+<div class="intro" id="intro" aria-hidden="true">
+  <div class="veil" id="splVeil"></div>
+  <div class="c" id="splC">
+    <svg class="ico" viewBox="220 0 584 840" focusable="false">
+      <defs>
+        <filter id="splShutter" x="-20%" y="-50%" width="140%" height="200%" color-interpolation-filters="sRGB">
+          <feGaussianBlur id="splBlur" stdDeviation="0"/>
+        </filter>
+        <mask id="splMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+          <path class="ic-m" id="splP1" d="M293.145,225V678.96C293.145,736.015 324.36,766.215 379.42,766.215S465.695,736.015 465.695,678.96V520"/>
+          <path d="M379.42,793.55C453.46,793.55 499.03,754.17 499.03,687.35V600H900V900H379.42Z" fill="#000"/>
+          <path class="ic-m" id="splP2" d="M465.695,520V678.96C465.695,736.015 496.91,766.215 551.97,766.215S638.245,736.015 638.245,678.96V520"/>
+        </mask>
+      </defs>
+      <g>
+        <path class="ic-g" id="splG" mask="url(#splMask)" d="M275.5,230.4h35.29c8.67,0,15.69,7.02,15.69,15.69v424.48c0,47.29,16.86,68.31,52.94,68.31s52.94-21.02,52.94-68.31v-148.4c0-8.66,7.02-15.68,15.69-15.68h35.3c8.66,0,15.68,7.02,15.68,15.68v148.4c0,47.29,16.86,68.31,52.94,68.31s52.94-21.02,52.94-68.31v-148.4c0-8.66,7.03-15.68,15.69-15.68h35.29c8.67,0,15.69,7.02,15.69,15.68v165.18c0,66.82-45.57,106.2-119.61,106.2-33.88,0-61.8-8.24-82.12-23.59-2.45-1.85-5.86-1.85-8.31,0-20.33,15.35-48.24,23.59-82.12,23.59-74.04,0-119.61-39.38-119.61-106.2V246.09C259.81,237.42,266.83,230.4,275.5,230.4Z"/>
+        <circle class="ic-d" id="splD" cx="729.68" cy="759.09" r="34.51"/>
+      </g>
+    </svg>
+  </div>
+</div>
+<div class="cursor" id="cursor" aria-hidden="true"></div><div class="ring" id="ring" aria-hidden="true"></div>
+
+<nav id="nav" aria-label="Primary"><div class="in">
+  <a href="#top" id="homeLink" aria-label="lucas. home"><svg class="wm" viewBox="72 72 1766 717.98" role="img" aria-label="lucas."><use href="#wm" fill="currentColor"/></svg></a>
+  <div class="r">
+    <a href="#shield" data-to="1">Shield</a>
+    <a href="#career" data-to="2">Career</a>
+    <a href="#interests" data-to="3">Interests</a>
+    <a href="#contact" data-to="4">Contact</a>
+    <button type="button" id="motionBtn" aria-pressed="false" aria-label="Pause motion"><span class="g" aria-hidden="true">‖</span><span class="w"> motion</span></button>
+    <button id="themeBtn" aria-label="Dark theme" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6.1" fill="none" stroke="currentColor" stroke-width="1.25"/><path d="M7 .9a6.1 6.1 0 0 1 0 12.2z" fill="currentColor"/></svg></button>
+  </div>
+</div></nav>
+
+<main id="top">
+<div class="fold" id="fold">
+<header class="hero" id="hero">
+  <canvas class="ledger" id="ledger" aria-hidden="true"></canvas>
+  <button class="sr" id="ledgerKey" type="button" aria-label="Ledger" aria-keyshortcuts="ArrowLeft ArrowRight"></button>
+  <span class="sr" id="ledgerStatus" role="status" aria-live="polite" aria-atomic="true"></span>
+  <div class="hbot" id="hbot">
+    <div class="hleft" id="hleft">
+      <p class="hey h-in" aria-hidden="true"><b>Lucas Achaval</b> <span>Software engineer, Buenos Aires</span></p>
+      <h1 class="state h-in"><span class="sr">Lucas Achaval, software engineer. </span>I build payment systems <span class="l2">for dollars and&nbsp;stablecoins.<span class="caret" aria-hidden="true"></span></span></h1>
+      <p class="lede h-in"><b>Tech lead at Shield</b>, where our&nbsp;platform has processed&nbsp;<b>$700M+</b>.</p>
+      <p class="sr" id="ltLive" aria-live="polite"></p>
+      <div class="letter" id="letter" role="group" aria-label="Message to Lucas">
+        <div class="lt-to"><span class="label">To</span> <span id="ltTo">{{EMAIL}}</span> <button type="button" class="lt-clr off" id="ltClr" aria-label="Clear the letter">clear</button><button type="button" class="lt-x" id="ltX" aria-label="Esc to close. The draft stays">esc</button><span class="sr" id="ltKeys"></span></div>
+        <textarea class="lt-f lt-sub" id="ltSub" rows="1" maxlength="140" aria-label="Subject" placeholder="gm Lucas" spellcheck="false" autocomplete="off" enterkeyhint="next"></textarea>
+        <textarea class="lt-f lt-body" id="ltBody" rows="3" aria-label="Your message to Lucas" aria-describedby="ltKeys" aria-keyshortcuts="Meta+Enter Control+Enter Escape" placeholder="I saw your site and…" autocomplete="off"></textarea>
+      </div>
+      <form class="txf h-in" id="txform">
+        <div class="txbar"><input id="msg" name="body" placeholder="gm Lucas, I saw your site…" aria-label="Write to Lucas" aria-describedby="msgHint" autocomplete="off"><span class="sr" id="msgHint">Press Enter to write a letter. It opens in your mail app.</span><button class="btn" type="submit" formaction="mailto:{{EMAIL}}"><span id="sendLabel">Write to Lucas</span><span class="aw e" aria-hidden="true">↑</span></button></div>
+        <div class="txfoot">
+          <div class="txlinks txvia" id="txVia" role="group" aria-label="If your mail app didn’t open"><span class="q">Not there?</span><a id="viaGmail" href="https://mail.google.com/" target="_blank" rel="noopener">Gmail <span class="aw ne" aria-hidden="true">↑</span></a><a id="viaOutlook" href="https://outlook.office.com/" target="_blank" rel="noopener">Outlook <span class="aw ne" aria-hidden="true">↑</span></a><button type="button" id="viaCopy">Copy</button></div>
+          <div class="txdata" aria-hidden="true"><span>calldata <b id="calldata">0x</b></span><span><b id="gasEst">21,000</b> gas</span></div>
+        </div>
+      </form>
+    </div>
+  </div>
+</header>
+<div class="marquee" aria-hidden="true"><div class="track" id="track">{{MARQUEE_TRACK}}</div></div>
+<p class="sr">{{MARQUEE_SR}}</p>
+</div>
+
+<div class="pin-spacer"><section class="chain shield" id="shield" aria-labelledby="shieldTitle">
+  <div class="wrap" style="height:100%">
+    <div class="grid">
+      <div class="hd" id="shieldHd">
+        <div><span class="label">Now · where I work</span><h2 class="sr" id="shieldTitle">Shield</h2></div>
+        <span class="hr" aria-hidden="true"></span>
+        <div class="side">
+          <a class="verify" href="{{SHIELD_URL}}" target="_blank" rel="noopener"><span class="full">shieldfinancial.com</span> <span class="brief">Shield</span> <span class="aw ne" aria-hidden="true">↑</span></a>
+        </div>
+      </div>
+      <div class="panels" id="spanels">{{SHIELD_PANELS}}</div>
+      <div class="stage"><canvas class="scv" id="shieldCv" aria-hidden="true"></canvas></div>
+      <div class="progress" id="sProg"><span class="rail"><i id="sRail"></i></span><span class="ticks" id="sTicks">{{SHIELD_TICKS}}</span></div>
+    </div>
+  </div>
+</section></div>
+
+<div class="pin-spacer" id="career"><section class="chain" id="chain" aria-labelledby="chainTitle">
+  <div class="wrap" style="height:100%">
+    <div class="grid">
+      <div class="hd">
+        <div><span class="label">Career</span><span class="label extra">· back to genesis</span><h2 class="sr" id="chainTitle">Career, newest first</h2></div>
+        <span class="hr" aria-hidden="true"></span>
+        <p class="side"><span class="sr" id="ageSr"></span><span class="age" aria-hidden="true">age <b id="age">26</b> yrs</span></p>
+      </div>
+      <div class="panels" id="panels">{{CHAIN_PANELS}}</div>
+      <div class="stage" aria-hidden="true">
+        <canvas class="scv" id="careerCv"></canvas>
+      </div>
+      <div class="progress"><span class="label" id="progLabel"></span><span class="rail"><i id="rail"></i></span><span class="ticks" id="ticks">{{CHAIN_TICKS}}</span></div>
+    </div>
+  </div>
+</section></div>
+
+<!-- no mining here since the Merge. type "stake" and you can propose the next block yourself -->
+<div class="pin-spacer" id="interests"><section class="pool" id="pool" aria-labelledby="poolTitle">
+  <div class="river" id="river" aria-hidden="true"></div>
+  <div class="phd">
+    <div><span class="label" aria-hidden="true">What I’m into</span><span class="label extra" aria-hidden="true">· block #{{CHAIN_LEN}}</span><h2 class="sr" id="poolTitle">What I’m into</h2></div>
+    <div class="gas" aria-hidden="true"><span class="gbar"><i id="gasBar"></i></span><span class="label" id="gasLabel">0 / {{POOL_LEN}} included</span></div>
+  </div>
+  <div class="pstage" aria-hidden="true"><div class="scene" id="poolScene"><div class="world" id="poolWorld"></div></div></div>
+  {{POOL_SR}}
+  <div class="pcap" id="pcap" aria-hidden="true">
+    <p class="pk" id="pk">PENDING · {{POOL_LEN}} TXS</p>
+    <p class="pt" id="pt">Six txs, six interests.</p>
+    <p class="pd" id="pd">Scroll to include them in block #{{CHAIN_LEN}}.</p>
+    <button class="btn" id="eggHello" type="button" aria-describedby="pt" hidden>Say hi to Lucas <span class="aw e" aria-hidden="true">↑</span></button>
+  </div>
+</section></div>
+</main>
+<div class="sbar" id="sbar" aria-hidden="true"><i class="sb-rail"></i><i class="sb-thumb" id="sbThumb"></i><span class="sb-tag" id="sbTag"></span></div>
+<div class="steps" id="steps" role="scrollbar" tabindex="0" aria-label="Steps" aria-controls="top" aria-orientation="vertical" aria-valuemin="1" aria-valuenow="1"></div>
+<div class="peek" id="peek" aria-hidden="true"><p class="label"></p><p class="t"></p><p class="d"></p></div>
+
+<footer id="footer"><div class="fin" id="contact">
+  <div class="ftop">
+    <div><span class="label">Contact</span><div class="gm" role="heading" aria-level="2"><span class="mask"><span class="dim">gm.</span></span> <br><span class="mask"><span>Come say hi.</span></span></div></div>
+    <div class="fcta">
+      <a class="orb" id="orb" href="mailto:{{EMAIL}}?subject=gm%20Lucas"><span>Write to<br>Lucas</span></a>
+      <div class="flinks">
+        <a href="mailto:{{EMAIL}}">{{EMAIL}}</a>
+        <a href="{{GITHUB}}" target="_blank" rel="noopener"><span class="full">github.com/LucasACH</span> <span class="brief">GitHub</span> <span class="aw ne" aria-hidden="true">↑</span></a>
+        <a href="{{LINKEDIN}}" target="_blank" rel="noopener"><span class="full">linkedin.com/in/lucas-achaval</span> <span class="brief">LinkedIn</span> <span class="aw ne" aria-hidden="true">↑</span></a>
+      </div>
+    </div>
+  </div>
+  <div class="wmbox"><svg class="bigwm" id="bigwm" viewBox="72 72 1766 717.98" preserveAspectRatio="xMinYMax meet" aria-hidden="true" fill="currentColor"><use href="#wmLetters"/><use id="seal" href="#wmDot"/></svg></div>
+  <div class="fbar"><span id="foot">{{CHAIN_LEN}} blocks · keccak-256 · linked from genesis</span><span>Buenos Aires<span id="clock2"></span></span><span class="fend"><span>© 2026 {{NAME}}</span><a class="totop" id="topBtn" href="#top" aria-label="Back to top"><span class="tl">Back to top</span><span class="ta" aria-hidden="true">↑</span></a></span></div>
+</div></footer>
+{{CV}}
+{{JS_SCRIPT}}
+<!--/email_off-->
+</body>
+</html>

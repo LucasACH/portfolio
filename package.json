@@ -1,0 +1,21 @@
+{
+  "name": "lucasachaval-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "serve": "node scripts/serve.mjs",
+    "verify": "node scripts/verify.mjs",
+    "og": "node scripts/og.mjs",
+    "deploy": "node scripts/deploy.mjs",
+    "stats": "node scripts/stats.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "lightningcss": "^1.29.2",
+    "playwright-core": "^1.52.0",
+    "subset-font": "^2.4.0",
+    "terser": "^5.39.0"
+  }
+}

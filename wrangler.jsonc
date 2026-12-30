@@ -1,0 +1,29 @@
+// `npm run deploy` builds the site and uploads it to Cloudflare as static files, the new files first and the page that
+// asks for them second (scripts/deploy.mjs says why). It fills .deploy/, so `wrangler deploy` alone never uploads a new build.
+// A request for a file is free, has no daily limit and waits for no code. src/worker.js runs only for the rest: it stores
+// what visitors do in a D1 database, on the free plan (100,000 requests and 100,000 written rows a day, then errors, never a bill).
+//
+// These live in the domain's dashboard, because a file here cannot set them:
+// - DNS: an A record for lucasachaval.com and a CNAME for www, both Proxied. The route below answers before the
+//   A record's address is used, so the address does not matter, but the record has to exist.
+// - Rules > URL Rewrite. When: http.request.uri.path eq "/" and any(http.request.headers["accept"][*] contains "text/markdown")
+//   Then: rewrite the path to the static value /index.md. Without it agents still get the HTML.
+// - Rules > Redirect. When: http.host eq "www.lucasachaval.com"
+//   Then: 301 to concat("https://lucasachaval.com", http.request.uri.path), keeping the query string.
+// - Off, both on by default: Email Address Obfuscation, which adds a script to the page, and Browser Integrity Check,
+//   which turns away simple agents.
+// - Web Analytics > Manage site: "Enable with JS Snippet installation". src/js/visits.js loads the script. Never plain
+//   "Enable": Cloudflare would then add a second one to the page itself, for requests that accept HTML, and the deploy
+//   would stop, because it checks that the live page is the exact build.
+// - Bot policies: allow all. Bot Fight Mode and Bot Preference Sync: off. The second one edits robots.txt.
+// - Always Use HTTPS: on. Browser Cache TTL: Respect Existing Headers.
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "lucasachaval-site",
+  "compatibility_date": "2026-12-28",
+  "routes": [{ "pattern": "lucasachaval.com/*", "zone_name": "lucasachaval.com" }],
+  "workers_dev": false,
+  "main": "src/worker.js",
+  "assets": { "directory": "./.deploy" },
+  "d1_databases": [{ "binding": "DB", "database_name": "lucasachaval-visits", "database_id": "b923ebaf-2301-4c6e-80da-72762887b5cb", "migrations_dir": "migrations" }]
+}
